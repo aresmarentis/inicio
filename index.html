@@ -13,7 +13,8 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;color:#fff;touch-action:none}
 #bg{position:fixed;top:0;left:0;width:100%;height:var(--h,100%);transition:filter .35s ease,transform .35s ease}
-#bg.blur{filter:blur(28px) brightness(.55);transform:scale(1.12)}
+#blurbg{position:fixed;top:0;left:0;width:100%;height:var(--h,100%);background:#2a1a10 center/100% 100% no-repeat;opacity:0;transition:opacity .3s ease;pointer-events:none}
+#blurbg.on{opacity:1}
 .layer{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 #wall{background-image:linear-gradient(180deg,#c98a4b 0%,#e7a45c 35%,#8a4f22 70%,#2a170b 100%)}
 #date{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 34px);text-align:center;font-size:21px;font-weight:600;color:rgba(255,248,235,.95);transition:opacity .3s}
@@ -41,7 +42,7 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 .shake{animation:shake .45s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px)}30%{transform:translateX(12px)}45%{transform:translateX(-9px)}60%{transform:translateX(7px)}75%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
 #pad{display:grid;grid-template-columns:repeat(3,80px);gap:16px 26px}
-.key{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .25s}
+.key{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .25s;touch-action:none}
 .key.press{background:rgba(255,255,255,.5);transition:none}
 .key b{font-size:37px;font-weight:400;line-height:1}
 .key small{font-size:10px;letter-spacing:2.5px;font-weight:600;margin-top:1px;height:12px}
@@ -71,6 +72,7 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 <div id="clockWrap"><div id="clock"></div></div>
 <div id="subject" class="layer"></div>
 </div>
+<div id="blurbg"></div>
 
 <div id="lock" class="screen">
 <div id="flash" class="round"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7.5 2h9a1 1 0 0 1 1 1v2.2c0 .5-.2 1-.5 1.4L15 9.3V21a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V9.3L7 6.6c-.3-.4-.5-.9-.5-1.4V3a1 1 0 0 1 1-1zm4.5 10.2a1 1 0 0 0-1 1v2.6a1 1 0 0 0 2 0v-2.6a1 1 0 0 0-1-1z"/></svg></div>
@@ -125,7 +127,19 @@ $('wall').style.backgroundImage=w?`url(${w})`:'';
 $('subject').style.backgroundImage=s?`url(${s})`:'';
 $('home').style.backgroundImage=h?`url(${h})`:'';
 $('grid').style.display=h?'none':'grid';
+makeBlur(w,s);
 $('dock').style.display=h?'none':'flex';
+}
+
+function loadI(src){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
+async function makeBlur(w,s){
+const cw=40,ch=Math.round(40*(innerHeight/innerWidth));
+const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+const draw=i=>{if(!i)return;const k=Math.max(cw/i.width,ch/i.height),dw=i.width*k,dh=i.height*k;x.drawImage(i,(cw-dw)/2,(ch-dh)/2,dw,dh)};
+const wi=await loadI(w),si=await loadI(s);
+if(wi){draw(wi);draw(si)}else{const g=x.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#c98a4b');g.addColorStop(.35,'#e7a45c');g.addColorStop(.7,'#8a4f22');g.addColorStop(1,'#2a170b');x.fillStyle=g;x.fillRect(0,0,cw,ch)}
+x.fillStyle='rgba(0,0,0,.42)';x.fillRect(0,0,cw,ch);
+$('blurbg').style.backgroundImage=`url(${c.toDataURL()})`;
 }
 
 function buildFakeHome(){
@@ -156,9 +170,11 @@ const pad=$('pad');
 const k=document.createElement('div');
 k.className='key'+(n===0?' zero':'');
 k.innerHTML=`<b>${n}</b><small>${n===0?'':letters[n-1]}</small>`;
-k.addEventListener('pointerdown',()=>{k.classList.add('press');press(String(n))});
+const down=()=>{k.classList.add('press');press(String(n))};
 const up=()=>k.classList.remove('press');
-k.addEventListener('pointerup',up);k.addEventListener('pointerleave',up);k.addEventListener('pointercancel',up);
+k.addEventListener('touchstart',e=>{e.preventDefault();down()},{passive:false});
+k.addEventListener('mousedown',down);
+k.addEventListener('touchend',up);k.addEventListener('touchcancel',up);k.addEventListener('mouseup',up);k.addEventListener('mouseleave',up);
 pad.appendChild(k);
 });
 }
@@ -179,12 +195,12 @@ setTimeout(()=>{code='';renderDots();busy=false},450);
 }
 
 function lockText(show){$('date').classList.toggle('fade',!show);$('clockWrap').classList.toggle('fade',!show)}
-function showPass(){code='';renderDots();lockText(false);$('bg').classList.add('blur');$('lock').classList.add('hidden');$('pass').classList.remove('hidden')}
-function showLock(){code='';busy=false;lockText(true);$('bg').classList.remove('blur');$('pass').classList.add('hidden');$('home').classList.add('hidden');$('lock').classList.remove('hidden')}
+function showPass(){code='';renderDots();lockText(false);$('blurbg').classList.add('on');$('lock').classList.add('hidden');$('pass').classList.remove('hidden')}
+function showLock(){code='';busy=false;lockText(true);$('blurbg').classList.remove('on');$('pass').classList.add('hidden');$('home').classList.add('hidden');$('lock').classList.remove('hidden')}
 function unlock(){
 tries=0;code='';busy=false;
 $('pass').classList.add('hidden');
-setTimeout(()=>{$('home').classList.remove('hidden');setTimeout(()=>{$('bg').classList.remove('blur')},400)},80);
+setTimeout(()=>{$('home').classList.remove('hidden');setTimeout(()=>{$('blurbg').classList.remove('on')},400)},80);
 }
 
 function onTriple(el,fn){let n=0,t;el.addEventListener('pointerdown',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,500);if(n===3){n=0;fn()}})}
