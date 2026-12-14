@@ -17,6 +17,8 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 #blurbg.on{opacity:1}
 .layer{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 #glass{filter:brightness(1.38) saturate(1.02);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:opacity .3s}
+#card{position:absolute;left:1%;top:65%;width:30%;aspect-ratio:5/7;transform:rotate(-15deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));display:none}
+#card svg{width:100%;height:100%;display:block}
 .layer.fit{background-size:132.7% auto;background-position:50% 94%}
 #wall{background-image:linear-gradient(180deg,#c98a4b 0%,#e7a45c 35%,#8a4f22 70%,#2a170b 100%)}
 #date{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 43px);text-align:center;font-size:21px;font-weight:600;color:rgba(255,248,235,.95);transition:opacity .3s}
@@ -71,6 +73,7 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 <div id="bg">
 <div id="wall" class="layer"></div>
 <div id="glass" class="layer"></div>
+<div id="card"></div>
 <div id="date"></div>
 <div id="clockWrap"><svg id="clock"></svg></div>
 <div id="subject" class="layer"></div>
@@ -99,6 +102,7 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 <div id="sheet">
 <h2>Configuración</h2>
 <div class="row"><span>Intento que desbloquea</span><select id="sAttempt"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div class="row"><span>Modo carta</span><select id="sCard"><option value="1">Sí</option><option value="0">No</option></select></div>
 <div class="row"><span>Dígitos del código</span><select id="sLen"><option>4</option><option>6</option></select></div>
 <div class="row"><span>Fondo de pantalla</span><label class="btn">Elegir<input type="file" accept="image/*" id="fWall"></label></div>
 <div class="row"><span>Recorte del sujeto</span><label class="btn">Elegir<input type="file" accept="image/*" id="fSubject"></label></div>
@@ -111,9 +115,9 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 const $=id=>document.getElementById(id);
 function fitScreen(){if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){document.documentElement.classList.add('standalone');const h=Math.max(screen.height,window.innerHeight);document.documentElement.style.setProperty('--h',(screen.width>screen.height&&innerWidth<innerHeight?screen.width:h)+'px')}}
 fitScreen();window.addEventListener('resize',()=>{fitScreen();lastT='';tick()});
-let cfg={attempt:3,len:6};
+let cfg={attempt:3,len:6,card:1};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
-let code='',tries=0,busy=false;
+let code='',tries=0,busy=false,cardShown=false;
 function save(){try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}}
 
 let dbp=null;
@@ -192,6 +196,23 @@ const gs=$('glass').style;gs.webkitMaskImage=u;gs.maskImage=u;
 });
 }
 let lastT='';
+const SUITS={
+1:'<path d="M50 6 C80 30 96 44 96 62 C96 76 86 84 74 84 C64 84 56 78 53 72 C54 82 58 90 66 96 L34 96 C42 90 46 82 47 72 C44 78 36 84 26 84 C14 84 4 76 4 62 C4 44 20 30 50 6Z"/>',
+2:'<path d="M50 90 C20 68 4 52 4 33 C4 17 16 7 30 7 C40 7 47 13 50 21 C53 13 60 7 70 7 C84 7 96 17 96 33 C96 52 80 68 50 90Z"/>',
+3:'<circle cx="50" cy="27" r="21"/><circle cx="27" cy="57" r="21"/><circle cx="73" cy="57" r="21"/><path d="M45 55 C45 76 41 87 32 96 L68 96 C59 87 55 76 55 55Z"/>',
+4:'<path d="M50 3 L88 50 L50 97 L12 50Z"/>'
+};
+const VALS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function decodeCard(c){const v=+c.slice(0,2),p=+c[2];return v>=1&&v<=13&&p>=1&&p<=4?{v,p}:null}
+function suit(p,x,y,sz){return `<g transform="translate(${x},${y}) scale(${sz/100})">${SUITS[p]}</g>`}
+function showCard({v,p}){
+const col=(p===2||p===4)?'#d0021b':'#111',val=VALS[v-1],fs=val==='10'?40:46;
+const corner=`<text x="${val==='10'?14:20}" y="54" font-size="${fs}" font-weight="700" font-family="-apple-system,Helvetica,Arial,sans-serif" fill="${col}" letter-spacing="-2">${val}</text>${suit(p,18,64,32)}`;
+const center=v>10?`<text x="125" y="215" text-anchor="middle" font-size="150" font-weight="700" font-family="Georgia,'Times New Roman',serif" fill="${col}">${val}</text>${suit(p,103,225,44)}`:suit(p,v===1?55:70,v===1?105:120,v===1?140:110);
+$('card').innerHTML=`<svg viewBox="0 0 250 350"><defs><linearGradient id="cw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb46a" stop-opacity=".22"/><stop offset="1" stop-color="#3a1a05" stop-opacity=".35"/></linearGradient></defs><rect x="2" y="2" width="246" height="346" rx="18" fill="#fbfaf6" stroke="#cfc8bb" stroke-width="2"/><g fill="${col}">${corner}<g transform="rotate(180 125 175)">${corner}</g>${center}</g><rect x="2" y="2" width="246" height="346" rx="18" fill="url(#cw)"/></svg>`;
+$('card').style.display='block';cardShown=true;
+}
+function hideCard(){$('card').style.display='none';$('card').innerHTML='';cardShown=false}
 const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function tick(){
@@ -227,7 +248,9 @@ function press(n){
 if(busy||code.length>=cfg.len)return;
 code+=n;renderDots();
 if(code.length===cfg.len){
-busy=true;tries++;
+busy=true;
+if(+cfg.card&&!cardShown){const c=decodeCard(code);if(c){showCard(c);setTimeout(()=>{const d=$('dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');setTimeout(()=>{code='';renderDots();busy=false},450)},150);return}}
+tries++;
 setTimeout(()=>{
 if(tries>=cfg.attempt){unlock()}
 else{
@@ -242,7 +265,7 @@ function lockText(show){$('glass').classList.toggle('fade',!show);$('date').clas
 function showPass(){code='';renderDots();lockText(false);$('blurbg').classList.add('on');$('lock').classList.add('hidden');$('pass').classList.remove('hidden')}
 function showLock(){code='';busy=false;lockText(true);$('blurbg').classList.remove('on');$('pass').classList.add('hidden');$('home').classList.add('hidden');$('lock').classList.remove('hidden')}
 function unlock(){
-tries=0;code='';busy=false;
+tries=0;hideCard();code='';busy=false;
 $('pass').classList.add('hidden');
 setTimeout(()=>{$('home').classList.remove('hidden');setTimeout(()=>{$('blurbg').classList.remove('on')},400)},80);
 }
@@ -260,10 +283,10 @@ $('action').addEventListener('click',()=>{if(busy)return;if(code.length){code=co
 const clockZone=document.createElement('div');
 clockZone.style.cssText='position:absolute;left:15%;right:15%;top:calc(env(safe-area-inset-top) + 30px);height:120px';
 $('lock').appendChild(clockZone);
-onTriple(clockZone,()=>{$('sAttempt').value=cfg.attempt;$('sLen').value=cfg.len;$('settings').classList.remove('hidden')});
+onTriple(clockZone,()=>{$('sAttempt').value=cfg.attempt;$('sCard').value=String(+cfg.card);$('sLen').value=cfg.len;$('settings').classList.remove('hidden')});
 onTriple($('home'),showLock);
 
-$('close').addEventListener('click',()=>{cfg.attempt=+$('sAttempt').value;cfg.len=+$('sLen').value;save();tries=0;renderDots();$('settings').classList.add('hidden')});
+$('close').addEventListener('click',()=>{cfg.attempt=+$('sAttempt').value;cfg.card=+$('sCard').value;hideCard();cfg.len=+$('sLen').value;save();tries=0;renderDots();$('settings').classList.add('hidden')});
 $('reset').addEventListener('click',async()=>{await setImg('wall',null);await setImg('subject',null);await setImg('home',null);applyImages()});
 
 function loadFile(input,key,png){
