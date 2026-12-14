@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notas">
+<meta name="theme-color" content="#000000">
+<title>Notas</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;color:#fff;touch-action:none}
+#bg{position:fixed;inset:0;transition:filter .35s ease,transform .35s ease}
+#bg.blur{filter:blur(28px) brightness(.55);transform:scale(1.12)}
+.layer{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
+#wall{background-image:linear-gradient(180deg,#c98a4b 0%,#e7a45c 35%,#8a4f22 70%,#2a170b 100%)}
+#date{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 34px);text-align:center;font-size:21px;font-weight:600;color:rgba(255,248,235,.95);transition:opacity .3s}
+#clockWrap{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 24px);display:flex;justify-content:center;transition:opacity .3s}
+#clock{font-family:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;font-size:140px;font-weight:500;line-height:1;letter-spacing:-1px;transform:scaleY(2.65);transform-origin:top center;color:rgba(255,244,225,.42);-webkit-text-stroke:1.3px rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.18),0 0 12px rgba(255,230,190,.25)}
+.fade{opacity:0}
+#subject{pointer-events:none}
+.screen{position:fixed;inset:0;transition:opacity .35s ease,transform .35s ease}
+.hidden{opacity:0;pointer-events:none}
+#lock.hidden{transform:translateY(-40px)}
+.round{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 48px);width:58px;height:58px;border-radius:50%;background:rgba(28,24,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:.5px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s}
+.round.press{transform:scale(1.12);background:rgba(255,255,255,.35)}
+#flash{left:46px}
+#cam{right:46px}
+.round svg{width:26px;height:26px}
+#hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 8px);left:0;right:0;height:40px;display:flex;justify-content:center;align-items:flex-end}
+.indicator{width:140px;height:5px;border-radius:3px;background:#fff}
+#pass{display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 80px)}
+#pass.hidden{transform:translateY(40px)}
+#ptitle{font-size:20px;margin-bottom:22px}
+#dots{display:flex;gap:24px;height:14px;margin-bottom:66px}
+.dot{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;transition:background .08s}
+.dot.on{background:#fff}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px)}30%{transform:translateX(12px)}45%{transform:translateX(-9px)}60%{transform:translateX(7px)}75%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
+#pad{display:grid;grid-template-columns:repeat(3,80px);gap:16px 26px}
+.key{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .25s}
+.key.press{background:rgba(255,255,255,.5);transition:none}
+.key b{font-size:37px;font-weight:400;line-height:1}
+.key small{font-size:10px;letter-spacing:2.5px;font-weight:600;margin-top:1px;height:12px}
+.key.zero{grid-column:2}
+#bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 38px);left:0;right:0;display:flex;justify-content:space-between;padding:0 50px;font-size:17px}
+#home{background:#000 center/cover no-repeat}
+#home.hidden{transform:scale(1.12)}
+#grid{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);display:grid;grid-template-columns:repeat(4,1fr);row-gap:30px;padding:0 26px;justify-items:center}
+.app{width:62px;height:62px;border-radius:15px}
+#dock{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:92px;border-radius:32px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center;padding:0 12px}
+#settings{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:10}
+#sheet{width:100%;background:#1c1c1e;border-radius:16px 16px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)}
+#sheet h2{font-size:20px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #333;font-size:16px}
+.row select,.row label.btn{background:#2c2c2e;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:15px;font-family:inherit}
+.row input[type=file]{display:none}
+.actions{display:flex;gap:10px;margin-top:16px}
+.actions button{flex:1;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600;font-family:inherit}
+#reset{background:#3a3a3c;color:#ff453a}
+#close{background:#0a84ff;color:#fff}
+</style>
+</head>
+<body>
+<div id="bg">
+<div id="wall" class="layer"></div>
+<div id="date"></div>
+<div id="clockWrap"><div id="clock"></div></div>
+<div id="subject" class="layer"></div>
+</div>
+
+<div id="lock" class="screen">
+<div id="flash" class="round"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7.5 2h9a1 1 0 0 1 1 1v2.2c0 .5-.2 1-.5 1.4L15 9.3V21a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V9.3L7 6.6c-.3-.4-.5-.9-.5-1.4V3a1 1 0 0 1 1-1zm4.5 10.2a1 1 0 0 0-1 1v2.6a1 1 0 0 0 2 0v-2.6a1 1 0 0 0-1-1z"/></svg></div>
+<div id="cam" class="round"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9.2 3.5h5.6c.6 0 1.1.3 1.4.8l1 1.7H20a2.5 2.5 0 0 1 2.5 2.5v9.5A2.5 2.5 0 0 1 20 20.5H4A2.5 2.5 0 0 1 1.5 18V8.5A2.5 2.5 0 0 1 4 6h2.8l1-1.7c.3-.5.8-.8 1.4-.8zM12 8.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 2a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4z"/></svg></div>
+<div id="hint"><div class="indicator"></div></div>
+</div>
+
+<div id="pass" class="screen hidden">
+<div id="ptitle">Introduce el código</div>
+<div id="dots"></div>
+<div id="pad"></div>
+<div id="bottom"><span id="emerg">Emergencia</span><span id="action">Cancelar</span></div>
+</div>
+
+<div id="home" class="screen hidden">
+<div id="grid"></div>
+<div id="dock"></div>
+</div>
+
+<div id="settings" class="hidden">
+<div id="sheet">
+<h2>Configuración</h2>
+<div class="row"><span>Intento que desbloquea</span><select id="sAttempt"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div class="row"><span>Dígitos del código</span><select id="sLen"><option>4</option><option>6</option></select></div>
+<div class="row"><span>Fondo de pantalla</span><label class="btn">Elegir<input type="file" accept="image/*" id="fWall"></label></div>
+<div class="row"><span>Recorte del sujeto</span><label class="btn">Elegir<input type="file" accept="image/*" id="fSubject"></label></div>
+<div class="row"><span>Captura de inicio</span><label class="btn">Elegir<input type="file" accept="image/*" id="fHome"></label></div>
+<div class="actions"><button id="reset">Borrar imágenes</button><button id="close">Listo</button></div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let cfg={attempt:3,len:6};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
+let code='',tries=0,busy=false;
+function save(){try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}}
+
+let dbp=null;
+function db(){
+if(!dbp)dbp=new Promise((res,rej)=>{const r=indexedDB.open('truco',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+return dbp;
+}
+async function getImg(k){try{const d=await db();return await new Promise(res=>{const q=d.transaction('img').objectStore('img').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function setImg(k,v){try{const d=await db();await new Promise(res=>{const t=d.transaction('img','readwrite');v?t.objectStore('img').put(v,k):t.objectStore('img').delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+
+async function applyImages(){
+const w=await getImg('wall'),s=await getImg('subject'),h=await getImg('home');
+$('wall').style.backgroundImage=w?`url(${w})`:'';
+$('subject').style.backgroundImage=s?`url(${s})`:'';
+$('home').style.backgroundImage=h?`url(${h})`:'';
+$('grid').style.display=h?'none':'grid';
+$('dock').style.display=h?'none':'flex';
+}
+
+function buildFakeHome(){
+const g=$('grid'),d=$('dock');
+for(let i=0;i<24;i++){const a=document.createElement('div');a.className='app';const h=Math.floor(Math.random()*360);a.style.background=`linear-gradient(160deg,hsl(${h},75%,60%),hsl(${(h+30)%360},70%,45%))`;g.appendChild(a)}
+['#34c759','#0a84ff','#ff9f0a','#ff375f'].forEach(c=>{const a=document.createElement('div');a.className='app';a.style.background=c;d.appendChild(a)});
+}
+
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function tick(){
+const n=new Date();
+const h=n.getHours()%12||12;
+$('clock').textContent=`${h}:${String(n.getMinutes()).padStart(2,'0')}`;
+$('date').textContent=`${DIAS[n.getDay()]} ${n.getDate()} de ${MESES[n.getMonth()]}`;
+}
+
+function renderDots(){
+const el=$('dots');el.innerHTML='';
+for(let i=0;i<cfg.len;i++){const s=document.createElement('div');s.className='dot'+(i<code.length?' on':'');el.appendChild(s)}
+$('action').textContent=code.length?'Eliminar':'Cancelar';
+}
+
+function buildPad(){
+const letters=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ'];
+const pad=$('pad');
+[1,2,3,4,5,6,7,8,9,0].forEach(n=>{
+const k=document.createElement('div');
+k.className='key'+(n===0?' zero':'');
+k.innerHTML=`<b>${n}</b><small>${n===0?'':letters[n-1]}</small>`;
+k.addEventListener('pointerdown',()=>{k.classList.add('press');press(String(n))});
+const up=()=>k.classList.remove('press');
+k.addEventListener('pointerup',up);k.addEventListener('pointerleave',up);k.addEventListener('pointercancel',up);
+pad.appendChild(k);
+});
+}
+
+function press(n){
+if(busy||code.length>=cfg.len)return;
+code+=n;renderDots();
+if(code.length===cfg.len){
+busy=true;tries++;
+setTimeout(()=>{
+if(tries>=cfg.attempt){unlock()}
+else{
+const d=$('dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');
+setTimeout(()=>{code='';renderDots();busy=false},450);
+}
+},150);
+}
+}
+
+function lockText(show){$('date').classList.toggle('fade',!show);$('clockWrap').classList.toggle('fade',!show)}
+function showPass(){code='';renderDots();lockText(false);$('bg').classList.add('blur');$('lock').classList.add('hidden');$('pass').classList.remove('hidden')}
+function showLock(){code='';busy=false;lockText(true);$('bg').classList.remove('blur');$('pass').classList.add('hidden');$('home').classList.add('hidden');$('lock').classList.remove('hidden')}
+function unlock(){
+tries=0;code='';busy=false;
+$('pass').classList.add('hidden');
+setTimeout(()=>{$('home').classList.remove('hidden');setTimeout(()=>{$('bg').classList.remove('blur')},400)},80);
+}
+
+function onTriple(el,fn){let n=0,t;el.addEventListener('pointerdown',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,500);if(n===3){n=0;fn()}})}
+
+['flash','cam'].forEach(id=>{const b=$(id);b.addEventListener('pointerdown',()=>b.classList.add('press'));['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>b.classList.remove('press')))});
+
+let sy=null;
+$('lock').addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});
+$('lock').addEventListener('touchend',e=>{if(sy!==null&&sy-e.changedTouches[0].clientY>50)showPass();sy=null});
+$('hint').addEventListener('click',showPass);
+$('action').addEventListener('click',()=>{if(busy)return;if(code.length){code=code.slice(0,-1);renderDots()}else{tries=0;showLock()}});
+
+const clockZone=document.createElement('div');
+clockZone.style.cssText='position:absolute;left:15%;right:15%;top:calc(env(safe-area-inset-top) + 30px);height:120px';
+$('lock').appendChild(clockZone);
+onTriple(clockZone,()=>{$('sAttempt').value=cfg.attempt;$('sLen').value=cfg.len;$('settings').classList.remove('hidden')});
+onTriple($('home'),showLock);
+
+$('close').addEventListener('click',()=>{cfg.attempt=+$('sAttempt').value;cfg.len=+$('sLen').value;save();tries=0;renderDots();$('settings').classList.add('hidden')});
+$('reset').addEventListener('click',async()=>{await setImg('wall',null);await setImg('subject',null);await setImg('home',null);applyImages()});
+
+function loadFile(input,key,png){
+input.addEventListener('change',()=>{
+const f=input.files[0];if(!f)return;
+const r=new FileReader();
+r.onload=()=>{
+const img=new Image();
+img.onload=async()=>{
+const max=1600,s=Math.min(1,max/Math.max(img.width,img.height));
+const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+await setImg(key,png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9));
+applyImages();
+};
+img.src=r.result;
+};
+r.readAsDataURL(f);input.value='';
+});
+}
+loadFile($('fWall'),'wall',false);
+loadFile($('fSubject'),'subject',true);
+loadFile($('fHome'),'home',false);
+
+document.addEventListener('gesturestart',e=>e.preventDefault());
+buildPad();buildFakeHome();renderDots();applyImages();tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
