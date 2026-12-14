@@ -18,8 +18,8 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 .layer{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 #wall{background-image:linear-gradient(180deg,#c98a4b 0%,#e7a45c 35%,#8a4f22 70%,#2a170b 100%)}
 #date{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 34px);text-align:center;font-size:21px;font-weight:600;color:rgba(255,248,235,.95);transition:opacity .3s}
-#clockWrap{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 24px);display:flex;justify-content:center;transition:opacity .3s}
-#clock{font-family:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;font-size:140px;font-weight:500;line-height:1;letter-spacing:-1px;transform:scaleY(2.65);transform-origin:top center;color:rgba(255,244,225,.42);-webkit-text-stroke:1.3px rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.18),0 0 12px rgba(255,230,190,.25)}
+#clockWrap{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 66px);display:flex;justify-content:center;transition:opacity .3s}
+#clock{overflow:visible;filter:drop-shadow(0 1px 3px rgba(0,0,0,.22))}
 .fade{opacity:0}
 #subject{pointer-events:none}
 .screen{position:fixed;top:0;left:0;width:100%;height:var(--h,100%);transition:opacity .35s ease,transform .35s ease}
@@ -69,7 +69,7 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 <div id="bg">
 <div id="wall" class="layer"></div>
 <div id="date"></div>
-<div id="clockWrap"><div id="clock"></div></div>
+<div id="clockWrap"><svg id="clock"></svg></div>
 <div id="subject" class="layer"></div>
 </div>
 <div id="blurbg"></div>
@@ -138,6 +138,8 @@ const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getCon
 const draw=i=>{if(!i)return;const k=Math.max(cw/i.width,ch/i.height),dw=i.width*k,dh=i.height*k;x.drawImage(i,(cw-dw)/2,(ch-dh)/2,dw,dh)};
 const wi=await loadI(w),si=await loadI(s);
 if(wi){draw(wi);draw(si)}else{const g=x.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#c98a4b');g.addColorStop(.35,'#e7a45c');g.addColorStop(.7,'#8a4f22');g.addColorStop(1,'#2a170b');x.fillStyle=g;x.fillRect(0,0,cw,ch)}
+const px=x.getImageData(0,0,cw,Math.round(ch*.45)).data;let r=0,g2=0,b=0,n=0;for(let i=0;i<px.length;i+=4){r+=px[i];g2+=px[i+1];b+=px[i+2];n++}
+const mix=v=>Math.round(v/n*.45+255*.55);tint=`rgb(${mix(r)},${mix(g2)},${mix(b)})`;lastT='';tick();
 x.fillStyle='rgba(0,0,0,.42)';x.fillRect(0,0,cw,ch);
 $('blurbg').style.backgroundImage=`url(${c.toDataURL()})`;
 }
@@ -148,12 +150,41 @@ for(let i=0;i<24;i++){const a=document.createElement('div');a.className='app';co
 ['#34c759','#0a84ff','#ff9f0a','#ff375f'].forEach(c=>{const a=document.createElement('div');a.className='app';a.style.background=c;d.appendChild(a)});
 }
 
+const G={
+'0':{w:80,d:'<path d="M2,40 A38,38 0 0 1 78,40 L78,236 A38,38 0 0 1 2,236 Z"/>'},
+'1':{w:52,d:'<path d="M4,54 L44,6 L44,274"/>'},
+'2':{w:80,d:'<path d="M2,46 A38,40 0 0 1 78,46 L78,84 Q78,98 72,112 L2,274 L78,274"/>'},
+'3':{w:80,d:'<path d="M2,42 A38,38 0 0 1 78,42 L78,98 A38,38 0 0 1 40,136 L26,136 M40,136 A38,38 0 0 1 78,174 L78,236 A38,38 0 0 1 2,236"/>'},
+'4':{w:84,d:'<path d="M62,274 L62,6 L2,190 L82,190"/>'},
+'5':{w:80,d:'<path d="M76,6 L10,6 L6,122 Q20,104 42,104 A36,38 0 0 1 78,142 L78,236 A38,38 0 0 1 2,236"/>'},
+'6':{w:80,d:'<path d="M76,44 A38,38 0 0 0 2,42 L2,236 A38,38 0 0 0 78,236 L78,164 A38,38 0 0 0 2,164"/>'},
+'7':{w:80,d:'<path d="M2,6 L78,6 L22,274"/>'},
+'8':{w:80,d:'<ellipse cx="40" cy="70" rx="35" ry="64"/><ellipse cx="40" cy="206" rx="38" ry="68"/>'},
+'9':{w:80,d:'<g transform="rotate(180 40 140)"><path d="M76,44 A38,38 0 0 0 2,42 L2,236 A38,38 0 0 0 78,236 L78,164 A38,38 0 0 0 2,164"/></g>'},
+':':{w:16,d:'<circle cx="8" cy="100" r="2"/><circle cx="8" cy="196" r="2"/>'}
+};
+let tint='rgb(246,222,190)';
+function drawClock(t){
+const SW=22,GAP=30,P=14;let x=P,parts=[];
+for(const ch of t){const g=G[ch];parts.push(`<g transform="translate(${x},${P})">${g.d}</g>`);x+=g.w+GAP}
+const W=x-GAP+P,H=280+P*2,body=parts.join('');
+const el=$('clock');el.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const hp=Math.min(282,innerHeight*.33,innerWidth*.9*H/W);el.style.height=hp+'px';el.style.width=(hp*W/H)+'px';
+el.innerHTML=`<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="${tint}" stop-opacity=".35"/><stop offset="1" stop-color="${tint}" stop-opacity=".5"/></linearGradient>
+<mask id="ring" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="${SW+3}">${body}</g><g stroke="#000" stroke-width="${SW-3}">${body}</g></g></mask></defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="${tint}" stroke-opacity=".5" stroke-width="${SW}">${body}</g>
+<g stroke="url(#gl)" stroke-width="${SW}">${body}</g>
+<g stroke="rgba(255,252,245,.9)" stroke-width="${SW+3}" mask="url(#ring)">${body}</g>
+</g>`;
+}
+let lastT='';
 const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function tick(){
 const n=new Date();
 const h=n.getHours()%12||12;
-$('clock').textContent=`${h}:${String(n.getMinutes()).padStart(2,'0')}`;
+const t=`${h}:${String(n.getMinutes()).padStart(2,'0')}`;if(t!==lastT){lastT=t;drawClock(t)}
 $('date').textContent=`${DIAS[n.getDay()]} ${n.getDate()} de ${MESES[n.getMonth()]}`;
 }
 
