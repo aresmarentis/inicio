@@ -122,7 +122,7 @@ async function getImg(k){try{const d=await db();return await new Promise(res=>{c
 async function setImg(k,v){try{const d=await db();await new Promise(res=>{const t=d.transaction('img','readwrite');v?t.objectStore('img').put(v,k):t.objectStore('img').delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
 
 async function applyImages(){
-const w=await getImg('wall'),s=await getImg('subject'),h=await getImg('home');
+const sw=await getImg('wall'),w=sw||'fondo.jpg',s=(await getImg('subject'))||(sw?null:'sujeto.png'),h=await getImg('home');
 $('wall').style.backgroundImage=w?`url(${w})`:'';
 $('subject').style.backgroundImage=s?`url(${s})`:'';
 $('home').style.backgroundImage=h?`url(${h})`:'';
@@ -138,8 +138,8 @@ const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getCon
 const draw=i=>{if(!i)return;const k=Math.max(cw/i.width,ch/i.height),dw=i.width*k,dh=i.height*k;x.drawImage(i,(cw-dw)/2,(ch-dh)/2,dw,dh)};
 const wi=await loadI(w),si=await loadI(s);
 if(wi){draw(wi);draw(si)}else{const g=x.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#c98a4b');g.addColorStop(.35,'#e7a45c');g.addColorStop(.7,'#8a4f22');g.addColorStop(1,'#2a170b');x.fillStyle=g;x.fillRect(0,0,cw,ch)}
-const px=x.getImageData(0,0,cw,Math.round(ch*.45)).data;let r=0,g2=0,b=0,n=0;for(let i=0;i<px.length;i+=4){r+=px[i];g2+=px[i+1];b+=px[i+2];n++}
-const mix=v=>Math.round(v/n*.45+255*.55);tint=`rgb(${mix(r)},${mix(g2)},${mix(b)})`;lastT='';tick();
+let px;try{px=x.getImageData(0,0,cw,Math.round(ch*.45)).data}catch(e){px=[]}let r=0,g2=0,b=0,n=0;for(let i=0;i<px.length;i+=4){r+=px[i];g2+=px[i+1];b+=px[i+2];n++}
+const mix=v=>Math.round(v/n*.45+255*.55);if(n)tint=`rgb(${mix(r)},${mix(g2)},${mix(b)})`;lastT='';tick();
 x.fillStyle='rgba(0,0,0,.42)';x.fillRect(0,0,cw,ch);
 $('blurbg').style.backgroundImage=`url(${c.toDataURL()})`;
 }
