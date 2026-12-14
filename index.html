@@ -11,8 +11,8 @@
 <title>Notas</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;color:#fff;touch-action:none}
-#bg{position:fixed;inset:0;transition:filter .35s ease,transform .35s ease}
+html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;color:#fff;touch-action:none}
+#bg{position:fixed;top:0;left:0;width:100%;height:var(--h,100%);transition:filter .35s ease,transform .35s ease}
 #bg.blur{filter:blur(28px) brightness(.55);transform:scale(1.12)}
 .layer{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 #wall{background-image:linear-gradient(180deg,#c98a4b 0%,#e7a45c 35%,#8a4f22 70%,#2a170b 100%)}
@@ -21,7 +21,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,
 #clock{font-family:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;font-size:140px;font-weight:500;line-height:1;letter-spacing:-1px;transform:scaleY(2.65);transform-origin:top center;color:rgba(255,244,225,.42);-webkit-text-stroke:1.3px rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.18),0 0 12px rgba(255,230,190,.25)}
 .fade{opacity:0}
 #subject{pointer-events:none}
-.screen{position:fixed;inset:0;transition:opacity .35s ease,transform .35s ease}
+.screen{position:fixed;top:0;left:0;width:100%;height:var(--h,100%);transition:opacity .35s ease,transform .35s ease}
 .hidden{opacity:0;pointer-events:none}
 #lock.hidden{transform:translateY(-40px)}
 .round{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 48px);width:58px;height:58px;border-radius:50%;background:rgba(28,24,22,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:.5px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s}
@@ -31,6 +31,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,
 .round svg{width:26px;height:26px}
 #hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 8px);left:0;right:0;height:40px;display:flex;justify-content:center;align-items:flex-end}
 .indicator{width:140px;height:5px;border-radius:3px;background:#fff}
+.standalone .indicator{display:none}
 #pass{display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 80px)}
 #pass.hidden{transform:translateY(40px)}
 #ptitle{font-size:20px;margin-bottom:22px}
@@ -51,7 +52,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,
 #grid{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);display:grid;grid-template-columns:repeat(4,1fr);row-gap:30px;padding:0 26px;justify-items:center}
 .app{width:62px;height:62px;border-radius:15px}
 #dock{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:92px;border-radius:32px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center;padding:0 12px}
-#settings{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:10}
+#settings{position:fixed;top:0;left:0;width:100%;height:var(--h,100%);background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:10}
 #sheet{width:100%;background:#1c1c1e;border-radius:16px 16px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)}
 #sheet h2{font-size:20px;margin-bottom:12px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #333;font-size:16px}
@@ -103,6 +104,8 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:-apple-system,
 
 <script>
 const $=id=>document.getElementById(id);
+function fitScreen(){if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){document.documentElement.classList.add('standalone');const h=Math.max(screen.height,window.innerHeight);document.documentElement.style.setProperty('--h',(screen.width>screen.height&&innerWidth<innerHeight?screen.width:h)+'px')}}
+fitScreen();window.addEventListener('resize',fitScreen);
 let cfg={attempt:3,len:6};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
 let code='',tries=0,busy=false;
