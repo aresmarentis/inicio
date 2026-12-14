@@ -19,8 +19,8 @@ html,body{height:var(--h,100%);background:#000;overflow:hidden;font-family:-appl
 #glass{filter:brightness(1.38) saturate(1.02);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:opacity .3s}
 .layer.fit{background-size:132.7% auto;background-position:50% 94%}
 #wall{background-image:linear-gradient(180deg,#c98a4b 0%,#e7a45c 35%,#8a4f22 70%,#2a170b 100%)}
-#date{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 35px);text-align:center;font-size:21px;font-weight:600;color:rgba(255,248,235,.95);transition:opacity .3s}
-#clockWrap{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 56px);display:flex;justify-content:center;transition:opacity .3s}
+#date{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 43px);text-align:center;font-size:21px;font-weight:600;color:rgba(255,248,235,.95);transition:opacity .3s}
+#clockWrap{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 67px);display:flex;justify-content:center;transition:opacity .3s}
 #clock{overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.12))}
 .fade{opacity:0}
 #subject{pointer-events:none}
@@ -155,16 +155,16 @@ for(let i=0;i<24;i++){const a=document.createElement('div');a.className='app';co
 }
 
 const G={
-'0':{w:80,d:'<path d="M11,45 A29,34 0 0 1 69,45 L69,235 A29,34 0 0 1 11,235 Z"/>'},
-'1':{w:52,d:'<path d="M40,0 L40,280"/><path d="M44,10 L9,46"/>'},
-'2':{w:80,d:'<path d="M11,64 L11,46 A29,35 0 0 1 69,46 L69,92 Q69,105 63,118 L11,269 L80,269"/>'},
-'3':{w:80,d:'<path d="M11,62 L11,45 A29,34 0 0 1 69,45 L69,100 A29,36 0 0 1 40,136 L22,136"/><path d="M40,136 A29,36 0 0 1 69,172 L69,235 A29,34 0 0 1 11,235 L11,218"/>'},
-'4':{w:80,d:'<path d="M60,280 L60,11 L10,190 L80,190"/>'},
-'5':{w:80,d:'<path d="M80,11 L11,11 L11,166"/><path d="M11,140 A29,36 0 0 1 69,140 L69,235 A29,34 0 0 1 11,235 L11,218"/>'},
-'6':{w:80,d:'<path d="M69,62 L69,45 A29,34 0 0 0 11,45 L11,235 A29,34 0 0 0 69,235 L69,170 A29,34 0 0 0 11,170"/>'},
-'7':{w:80,d:'<path d="M0,11 L69,11 L24,280"/>'},
-'8':{w:80,d:'<ellipse cx="40" cy="69" rx="27" ry="58"/><ellipse cx="40" cy="205" rx="29" ry="64"/>'},
-'9':{w:80,d:'<g transform="rotate(180 40 140)"><path d="M69,62 L69,45 A29,34 0 0 0 11,45 L11,235 A29,34 0 0 0 69,235 L69,170 A29,34 0 0 0 11,170"/></g>'},
+'0':{w:80,d:'<path d="M38,12 H42 A26,26 0 0 1 68,38 V242 A26,26 0 0 1 42,268 H38 A26,26 0 0 1 12,242 V38 A26,26 0 0 1 38,12 Z"/>'},
+'1':{w:52,d:'<path d="M40,0 V280"/><path d="M35,19 L8,46"/>'},
+'2':{w:80,d:'<path d="M12,68 V36 A24,24 0 0 1 36,12 H44 A24,24 0 0 1 68,36 V96 Q68,110 62,123 L12,252 V268 H80"/>'},
+'3':{w:80,d:'<path d="M12,66 V36 A24,24 0 0 1 36,12 H44 A24,24 0 0 1 68,36 V104 A24,24 0 0 1 44,128 H22"/><path d="M44,128 A24,24 0 0 1 68,152 V244 A24,24 0 0 1 44,268 H36 A24,24 0 0 1 12,244 V214"/>'},
+'4':{w:80,d:'<path d="M58,280 V12 L11,188 H80"/>'},
+'5':{w:80,d:'<path d="M80,12 H12 V162"/><path d="M12,140 A24,24 0 0 1 36,116 H44 A24,24 0 0 1 68,140 V244 A24,24 0 0 1 44,268 H36 A24,24 0 0 1 12,244 V218"/>'},
+'6':{w:80,d:'<path d="M68,62 V36 A24,24 0 0 0 44,12 H36 A24,24 0 0 0 12,36 V244 A24,24 0 0 0 36,268 H44 A24,24 0 0 0 68,244 V142 A24,24 0 0 0 44,118 H12"/>'},
+'7':{w:80,d:'<path d="M0,12 H68 L24,280"/>'},
+'8':{w:80,d:'<path d="M39,12 H41 A24,24 0 0 1 65,36 V110 A24,24 0 0 1 41,134 H39 A24,24 0 0 1 15,110 V36 A24,24 0 0 1 39,12 Z"/><path d="M38,134 H42 A26,26 0 0 1 68,160 V242 A26,26 0 0 1 42,268 H38 A26,26 0 0 1 12,242 V160 A26,26 0 0 1 38,134 Z"/>'},
+'9':{w:80,d:'<g transform="rotate(180 40 140)"><path d="M68,62 V36 A24,24 0 0 0 44,12 H36 A24,24 0 0 0 12,36 V244 A24,24 0 0 0 36,268 H44 A24,24 0 0 0 68,244 V142 A24,24 0 0 0 44,118 H12"/></g>'},
 ':':{w:26,d:'<circle cx="13" cy="81" r="6.5" stroke-width="13"/><circle cx="13" cy="199" r="6.5" stroke-width="13"/>'}
 };
 let tint='rgb(246,206,150)';
@@ -176,11 +176,12 @@ const el=$('clock');el.setAttribute('viewBox',`0 0 ${W} ${H}`);
 const hp=Math.min(H,innerHeight*.42,innerWidth*.92*H/W);el.style.height=hp+'px';el.style.width=(hp*W/H)+'px';
 const st='fill="none" stroke-linecap="butt" stroke-linejoin="round"';
 el.innerHTML=`<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff8e0" stop-opacity=".12"/><stop offset="1" stop-color="${tint}" stop-opacity=".3"/></linearGradient>
-<linearGradient id="gx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
-<mask id="ring" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g ${st}><g stroke="#fff" stroke-width="${SW}">${body}</g><g stroke="#000" stroke-width="${SW-3}">${body}</g></g></mask></defs>
+<linearGradient id="gx" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+<mask id="ring" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g ${st}><g stroke="#fff" stroke-width="${SW}">${body}</g><g stroke="#000" stroke-width="${SW-3}">${body}</g></g></mask>
+<mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g ${st} stroke="#fff" stroke-width="${SW}">${body}</g></mask></defs>
+<rect width="${W}" height="${H}" fill="${tint}" fill-opacity=".1" mask="url(#bm)"/>
+<rect width="${W}" height="${H}" fill="url(#gl)" mask="url(#bm)"/>
 <g ${st}>
-<g stroke="${tint}" stroke-opacity=".1" stroke-width="${SW}">${body}</g>
-<g stroke="url(#gl)" stroke-width="${SW}">${body}</g>
 <g stroke="url(#gx)" stroke-width="${SW}" mask="url(#ring)">${body}</g>
 </g>`;
 requestAnimationFrame(()=>{
